@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title>Food Delivery System - Async/Await</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 40px;
+        }
+
+```
+    input, select, button {
+        padding: 10px;
+        margin: 10px;
+    }
+
+    .progress-container {
+        width: 60%;
+        margin: 20px auto;
+        border: 1px solid #ccc;
+    }
+
+    .progress-bar {
+        width: 0%;
+        height: 30px;
+        background-color: green;
+        color: white;
+        text-align: center;
+        line-height: 30px;
+    }
+
+    #status {
+        margin-top: 20px;
+    }
+</style>
+```
+
+</head>
+<body>
+
+```
+<h1>🍔 Food Delivery Management (Async/Await)</h1>
+
+<input type="text" id="customerName" placeholder="Enter Your Name">
+
+<select id="foodItem">
+    <option value="Pizza">Pizza - ₹250</option>
+    <option value="Burger">Burger - ₹150</option>
+    <option value="Chai">Chai - ₹50</option>
+    <option value="Sandwich">Sandwich - ₹120</option>
+</select>
+
+<br>
+
+<button id="startBtn">Order Now</button>
+
+<div class="progress-container">
+    <div class="progress-bar" id="progressBar">0%</div>
+</div>
+
+<h2 id="status">Waiting for Order...</h2>
+
+<script>
+
+    const btn = document.getElementById("startBtn");
+    const status = document.getElementById("status");
+    const progressBar = document.getElementById("progressBar");
+
+    const prices = {
+        Pizza: 250,
+        Burger: 150,
+        Chai: 50,
+        Sandwich: 120
+    };
+
+    function updateProgress(percent) {
+        progressBar.style.width = percent + "%";
+        progressBar.innerHTML = percent + "%";
+    }
+
+    function acceptOrder(name, item) {
+        return new Promise((resolve, reject) => {
+
+            let cafeOpen = true; // change to false for reject()
+
+            setTimeout(() => {
+
+                if (cafeOpen) {
+                    status.innerHTML = `📋 ${name}, Order Accepted`;
+                    updateProgress(20);
+                    resolve({ name, item });
+                } else {
+                    reject("❌ Sorry! Cafe is Closed Today.");
+                }
+
+            }, 2000);
+
+        });
+    }
+
+    function placeOrder(data) {
+        return new Promise((resolve) => {
+
+            setTimeout(() => {
+
+                status.innerHTML = `✅ ${data.item} Order Placed`;
+                updateProgress(40);
+
+                resolve(data);
+
+            }, 2000);
+
+        });
+    }
+
+    function prepareOrder(data) {
+        return new Promise((resolve) => {
+
+            setTimeout(() => {
+
+                status.innerHTML = `👨‍🍳 Preparing ${data.item}`;
+                updateProgress(60);
+
+                resolve(data);
+
+            }, 2000);
+
+        });
+    }
+
+    function pickupOrder(data) {
+        return new Promise((resolve) => {
+
+            setTimeout(() => {
+
+                status.innerHTML = `🛵 ${data.item} Picked Up`;
+                updateProgress(80);
+
+                resolve(data);
+
+            }, 2000);
+
+        });
+    }
+
+    function deliverOrder(data) {
+        return new Promise((resolve) => {
+
+            setTimeout(() => {
+
+                updateProgress(100);
+
+                const orderId =
+                    "ORD" + Math.floor(Math.random() * 10000);
+
+                const bill = prices[data.item];
+
+                status.innerHTML =
+                `🚚 Delivered Successfully! <br><br>
+                 Customer: ${data.name} <br>
+                 Item: ${data.item} <br>
+                 Order ID: ${orderId} <br>
+                 Bill: ₹${bill}`;
+
+                resolve();
+
+            }, 2000);
+
+        });
+    }
+
+    async function processOrder(name, item) {
+
+        try {
+
+            const data1 = await acceptOrder(name, item);
+            const data2 = await placeOrder(data1);
+            const data3 = await prepareOrder(data2);
+            const data4 = await pickupOrder(data3);
+            await deliverOrder(data4);
+
+        } catch (error) {
+
+            updateProgress(0);
+            status.innerHTML = error;
+
+        }
+
+    }
+
+    btn.addEventListener("click", () => {
+
+        const name = document.getElementById("customerName").value;
+        const item = document.getElementById("foodItem").value;
+
+        if (name === "") {
+            alert("Please Enter Your Name");
+            return;
+        }
+
+        updateProgress(0);
+        status.innerHTML = "⏳ Processing Order...";
+
+        processOrder(name, item);
+
+    });
+
+</script>
+```
+
+</body>
+</html>
